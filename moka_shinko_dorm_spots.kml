@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>真岡神鋼寮周辺スポット</name>
+<Style id="style_2696364353244780066"><IconStyle><color>ff000000</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_5536928574743338396"><IconStyle><color>ff00aa00</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_4322926594437138259"><IconStyle><color>ff00a5ff</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_6992393572389588511"><IconStyle><color>ff00aaaa</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_5511442332260466547"><IconStyle><color>ff0000e6</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_5656307247539173129"><IconStyle><color>ffff00aa</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_3539182123129780769"><IconStyle><color>ff00aa00</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="style_6126609244005647102"><IconStyle><color>ff555555</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-circle.png</href></Icon></IconStyle></Style>
+<Style id="factory_area_style"><LineStyle><color>ff423125</color><width>3</width></LineStyle><PolyStyle><color>22423125</color></PolyStyle></Style>
+<Placemark>
+<name>1. 真岡神鋼寮</name>
+<styleUrl>#style_2696364353244780066</styleUrl>
+<description>カテゴリ: 基準
+寮から直線約0.0km
+住所: 栃木県真岡市亀山3丁目1-1
+メモ: 地図の基準点。直線3km円の中心。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.979208,36.455969,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>2. 神戸製鋼所 真岡製造所（真岡工場）</name>
+<styleUrl>#style_2696364353244780066</styleUrl>
+<description>カテゴリ: 基準
+寮から直線約0.98km
+住所: 栃木県真岡市鬼怒ケ丘15
+メモ: 通勤・位置関係把握用。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.96845,36.45413,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>神戸製鋼所 真岡工場エリア（概略）</name>
+<styleUrl>#factory_area_style</styleUrl>
+<description>職場の位置感を掴むための概略エリアです。正確な敷地境界・出入口・通行可否を示すものではありません。</description>
+<Polygon><outerBoundaryIs><LinearRing><coordinates>
+139.9630,36.4614,0
+139.9718,36.4594,0
+139.9725,36.4527,0
+139.9670,36.4487,0
+139.9602,36.4512,0
+139.9592,36.4578,0
+139.9630,36.4614,0
+</coordinates></LinearRing></outerBoundaryIs></Polygon>
+</Placemark>
+<Placemark>
+<name>3. 真岡駅</name>
+<styleUrl>#style_2696364353244780066</styleUrl>
+<description>カテゴリ: 基準
+寮から直線約2.8km
+住所: 栃木県真岡市台町
+メモ: 駅方面・SLキューロク館方面の目印。
+精度: 中: 公開座標から配置</description>
+<Point><coordinates>140.0029028,36.4394583,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>4. ローソン 真岡勝瓜店</name>
+<styleUrl>#style_5536928574743338396</styleUrl>
+<description>カテゴリ: コンビニ
+寮から直線約1.43km
+住所: 栃木県真岡市勝瓜238-7
+メモ: 神戸製鋼所真岡製造所側のローソンとしてマーク。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.964128,36.460154,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>5. ローソン 真岡亀山二丁目店</name>
+<styleUrl>#style_5536928574743338396</styleUrl>
+<description>カテゴリ: コンビニ
+寮から直線約0.77km
+住所: 栃木県真岡市亀山275-1
+メモ: 寮から近いローソン候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987421,36.453845,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>42. セブン-イレブン 真岡鬼怒ケ丘店</name>
+<styleUrl>#style_5536928574743338396</styleUrl>
+<description>カテゴリ: コンビニ
+寮から直線約1.51km
+住所: 栃木県真岡市勝瓜236-1
+メモ: 神戸製鋼所真岡工場近くのセブンイレブン。ローソン真岡勝瓜店の近く。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.96400632,36.46183243,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>6. ファミリーマート 真岡亀山店</name>
+<styleUrl>#style_5536928574743338396</styleUrl>
+<description>カテゴリ: コンビニ
+寮から直線約1.18km
+住所: 栃木県真岡市上高間木1-23-1
+メモ: 寮から南東側のコンビニ候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987627,36.447857,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>7. かましん 真岡亀山北店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約1.42km
+住所: 栃木県真岡市下籠谷4258-1
+メモ: ふだんの食料品調達の本命候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.992661,36.46271,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>8. たいらや 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約1.87km
+住所: 栃木県真岡市熊倉2丁目25-1
+メモ: 夜遅めの買い物候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.990549,36.44181,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>9. フードマーケットオータニ 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.26km
+住所: 栃木県真岡市熊倉3丁目38-2
+メモ: 普段使いのスーパー候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.988552,36.437052,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>10. ベイシア 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.63km
+住所: 栃木県真岡市並木町1-3-5
+メモ: 駅方面の大型寄りスーパー。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.002621,36.441692,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>11. 業務スーパー 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.76km
+住所: 栃木県真岡市下高間木1-9-7
+メモ: 冷凍・大容量・節約系。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987183,36.431992,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>12. とりせん 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.94km
+住所: 栃木県真岡市下高間木2丁目2-4
+メモ: DAISO方面とまとめ買いしやすい。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.988388,36.430572,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>13. DAISO ショッピングモールとりせん真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.96km
+住所: 栃木県真岡市下高間木2丁目10-5
+メモ: 100均・生活小物。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987534,36.430176,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>14. TSUTAYA 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約1.07km
+住所: 栃木県真岡市亀山1丁目20-4
+メモ: 本・レンタル・軽い暇つぶし。エニタイム付近。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987084,36.448702,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>15. シャトレーゼ 真岡店</name>
+<styleUrl>#style_4322926594437138259</styleUrl>
+<description>カテゴリ: スーパー・買い物
+寮から直線約2.38km
+住所: 栃木県真岡市下高間木1丁目11-7
+メモ: 甘いもの・アイス・手土産。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987022,36.435482,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>16. ツルハドラッグ 亀山北店</name>
+<styleUrl>#style_6992393572389588511</styleUrl>
+<description>カテゴリ: ドラッグストア
+寮から直線約1.45km
+住所: 栃木県真岡市下籠谷4263番
+メモ: かましんとセットで使いやすい。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.992613,36.463333,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>17. クスリのアオキ 真岡亀山店</name>
+<styleUrl>#style_6992393572389588511</styleUrl>
+<description>カテゴリ: ドラッグストア
+寮から直線約0.73km
+住所: 栃木県真岡市亀山北土地区画整理事業地内28街区14番
+メモ: 公開ページで住所確認。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9841,36.4612,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>18. 手打そば かめやま</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約0.68km
+住所: 栃木県真岡市亀山1-32-5
+メモ: 寮から近いそば・和食候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.98608,36.453352,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>19. 和食 結</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約0.82km
+住所: 栃木県真岡市亀山305-8
+メモ: 近場の落ち着いた夕食候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.988419,36.455755,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>20. ジラフ</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.06km
+住所: 栃木県真岡市長田124-14
+メモ: 真岡のラーメン候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.972194,36.438341,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>21. カリーハウス ピリピリ</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.13km
+住所: 栃木県真岡市並木町3-30-1
+メモ: 真岡駅寄りのカレー候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.999451,36.445809,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>22. 宇都宮みんみん 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.62km
+住所: 栃木県真岡市並木町1-11-13
+メモ: 真岡駅近くの餃子。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.002054,36.44126,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>23. 元気寿司 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約1.88km
+住所: 栃木県真岡市上高間木3-24-5
+メモ: 一人でも同期とも使いやすい。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.983875,36.43951,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>24. 牛角 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約1.88km
+住所: 栃木県真岡市上高間木3-2-6
+メモ: 同期と焼肉向け。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.988095,36.440614,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>25. 大志軒 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約1.84km
+住所: 栃木県真岡市上高間木2-16-8
+メモ: ラーメン・餃子系。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987664,36.440903,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>26. ビッグボーイ 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約1.82km
+住所: 栃木県真岡市上高間木2-17-2
+メモ: ファミレス・モーニング・夜ごはん。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.986673,36.440763,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>27. ココス 真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.34km
+住所: 栃木県真岡市並木町4-6-6
+メモ: 駅方面のファミレス。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.001473,36.444925,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>28. 豚そば 竜の道</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.62km
+住所: 栃木県真岡市並木町1-11-13
+メモ: 真岡駅寄りのラーメン候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.002038,36.44116,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>29. マクドナルド 408真岡店</name>
+<styleUrl>#style_5511442332260466547</styleUrl>
+<description>カテゴリ: 飲食
+寮から直線約2.61km
+住所: 栃木県真岡市長田5-1-2
+メモ: 車・自転車向き、408号沿い。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.962309,36.436835,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>30. エニタイムフィットネス 真岡店</name>
+<styleUrl>#style_5656307247539173129</styleUrl>
+<description>カテゴリ: 遊び・運動
+寮から直線約1.14km
+住所: 栃木県真岡市上高間木1丁目28-2
+メモ: 24時間ジム。TSUTAYA周辺。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987069,36.447882,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>31. カラオケまねきねこ 真岡店</name>
+<styleUrl>#style_5656307247539173129</styleUrl>
+<description>カテゴリ: 遊び・運動
+寮から直線約2.01km
+住所: 栃木県真岡市上高間木3-3-3
+メモ: 同期と行きやすいカラオケ。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.987273,36.439099,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>32. カラオケBanBan 真岡店</name>
+<styleUrl>#style_5656307247539173129</styleUrl>
+<description>カテゴリ: 遊び・運動
+寮から直線約1.88km
+住所: 栃木県真岡市熊倉町4788-1
+メモ: もう一つのカラオケ候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>139.997766,36.448053,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>33. SLキューロク館</name>
+<styleUrl>#style_5656307247539173129</styleUrl>
+<description>カテゴリ: 遊び・運動
+寮から直線約2.85km
+住所: 栃木県真岡市台町2474-6
+メモ: 真岡駅東口の観光・散歩スポット。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.002877,36.438801,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>34. 和田台公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約0.6km
+住所: 栃木県真岡市亀山三丁目22-8
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9799,36.4506,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>35. 亀山北公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約0.68km
+住所: 栃木県真岡市亀山94番地
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9832,36.4612,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>36. 亀山北浦公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約0.89km
+住所: 栃木県真岡市亀山字北浦
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9888,36.4539,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>37. 北浦公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約1.16km
+住所: 栃木県真岡市上高間木一丁目18-3
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9889,36.4491,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>38. 太子堂公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約0.85km
+住所: 栃木県真岡市亀山一丁目25-2
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9864,36.451,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>39. 西真岡公園</name>
+<styleUrl>#style_3539182123129780769</styleUrl>
+<description>カテゴリ: 公園
+寮から直線約2.18km
+住所: 栃木県真岡市熊倉三丁目35番地
+メモ: 住所確認済み。座標は近似配置。
+精度: 概略: 住所確認・座標近似</description>
+<Point><coordinates>139.9902,36.4385,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>40. 真岡いがしら温泉 おふろcafé いちごの湯</name>
+<styleUrl>#style_6126609244005647102</styleUrl>
+<description>カテゴリ: 番外（3km超）
+寮から直線約4.13km
+住所: 栃木県真岡市下籠谷21
+メモ: 3km圏外。休日リフレッシュ候補。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.003314,36.48767,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>41. 井頭公園</name>
+<styleUrl>#style_6126609244005647102</styleUrl>
+<description>カテゴリ: 番外（3km超）
+寮から直線約4.3km
+住所: 栃木県真岡市下籠谷99
+メモ: 3km圏外。大きな公園・休日向き。
+精度: 高: 住所・座標確認</description>
+<Point><coordinates>140.000904,36.490445,0</coordinates></Point>
+</Placemark>
+</Document></kml>

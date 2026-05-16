@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>真岡神鋼寮 周辺スポットマップ</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ44gtU5a2ZyCxYKCBRFJ6BsmfHjJ+M=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #617080;
+      --line: #dbe2ea;
+      --panel: #f7f9fb;
+      --paper: #ffffff;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --shadow: 0 12px 30px rgba(24, 36, 51, .13);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      color: var(--ink);
+      background: #eef3f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
+    }
+
+    #app {
+      display: grid;
+      grid-template-columns: minmax(380px, 430px) minmax(0, 1fr);
+      height: 100dvh;
+      min-height: 640px;
+    }
+
+    #sidebar {
+      z-index: 10;
+      overflow-y: auto;
+      padding: 18px;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      box-shadow: 8px 0 26px rgba(20, 32, 45, .06);
+    }
+
+    .map-shell {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #dce6ec;
+    }
+
+    #map { height: 100%; width: 100%; }
+
+    .intro {
+      padding: 2px 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.22;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 10px 0 0;
+      color: #344253;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 10px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .key-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .key-card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 11px;
+      color: inherit;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(25, 39, 54, .04);
+    }
+
+    .key-card:hover,
+    .key-card:focus-visible {
+      border-color: #9eb0bf;
+      border-left-color: var(--accent);
+      outline: none;
+      box-shadow: 0 8px 18px rgba(25, 39, 54, .08);
+    }
+
+    .key-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      margin-bottom: 6px;
+      padding: 2px 7px;
+      color: #fff;
+      background: var(--accent-dark);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .key-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .key-text {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .key-meta {
+      align-self: start;
+      min-width: 72px;
+      padding: 6px 8px;
+      color: var(--accent-dark);
+      background: #e8f4f1;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title,
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-title-row span:last-child {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .route-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .route-card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 5px minmax(0, 1fr);
+      gap: 10px;
+      padding: 0;
+      color: inherit;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(25, 39, 54, .04);
+    }
+
+    .route-card:hover,
+    .route-card:focus-visible {
+      border-color: #9eb0bf;
+      outline: none;
+      box-shadow: 0 8px 18px rgba(25, 39, 54, .08);
+    }
+
+    .route-color { min-height: 72px; }
+    .route-body { padding: 10px 11px 10px 0; }
+    .route-title { display: block; font-size: 13px; font-weight: 800; line-height: 1.35; }
+    .route-text { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .downloads a,
+    .map-button {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .downloads a:hover,
+    .map-button:hover { border-color: #9eb0bf; }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      color: #344253;
+      font-size: 12px;
+    }
+
+    .swatch {
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.9);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .search-wrap span {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #728294;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    #search {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 12px 9px 34px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid #c9d3dd;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .15);
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .filter-button {
+      flex: 0 0 auto;
+      min-height: 32px;
+      border: 1px solid #c9d3dd;
+      background: var(--paper);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: #344253;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .note {
+      margin: 10px 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .spot {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 10px;
+      margin: 8px 0;
+      padding: 10px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(25, 39, 54, .04);
+    }
+
+    .spot:hover,
+    .spot:focus-visible {
+      border-color: #9eb0bf;
+      outline: none;
+      box-shadow: 0 8px 18px rgba(25, 39, 54, .08);
+    }
+
+    .spot-icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .spot-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .spot-name { min-width: 0; }
+    .spot-distance { flex: 0 0 auto; color: var(--accent-dark); font-size: 12px; font-weight: 800; }
+    .spot-meta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .spot-context {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      margin-right: 5px;
+      padding: 3px 7px;
+      color: white;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      padding: 3px 7px;
+      color: #425166;
+      background: #eef3f6;
+      border: 1px solid #dbe2ea;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .map-controls {
+      position: absolute;
+      z-index: 500;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: calc(100% - 28px);
+    }
+
+    .map-readout {
+      position: absolute;
+      z-index: 500;
+      right: 14px;
+      top: 14px;
+      width: min(320px, calc(100% - 28px));
+      padding: 12px 13px;
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid rgba(139, 154, 170, .45);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(24, 36, 51, .16);
+      backdrop-filter: blur(8px);
+    }
+
+    .map-readout-title {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .map-readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .map-readout-item {
+      min-width: 0;
+      padding-left: 8px;
+      border-left: 3px solid var(--accent);
+      color: #344253;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .marker-pin {
+      width: 31px;
+      height: 31px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      border-radius: 50% 50% 50% 0;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, .33);
+      transform: rotate(-45deg);
+    }
+
+    .marker-pin span {
+      transform: rotate(45deg);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .marker-pin.is-anchor {
+      width: 36px;
+      height: 36px;
+      box-shadow: 0 5px 16px rgba(17, 24, 39, .42);
+    }
+
+    .map-label {
+      padding: 4px 7px;
+      color: #1c2430;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(105, 123, 141, .35);
+      border-radius: 6px;
+      box-shadow: 0 3px 10px rgba(24, 36, 51, .12);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .map-label.important {
+      color: #fff;
+      background: rgba(28, 36, 48, .92);
+      border-color: rgba(28, 36, 48, .92);
+    }
+
+    .area-label,
+    .ring-label {
+      color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(24, 36, 51, .18);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .area-label {
+      min-width: 118px;
+      padding: 6px 9px;
+      font-size: 12px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .area-label span {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: .9;
+    }
+
+    .ring-label {
+      padding: 3px 7px;
+      background: rgba(255,255,255,.9);
+      color: #344253;
+      border: 1px solid rgba(100, 116, 139, .32);
+      font-size: 11px;
+    }
+
+    .popup h2 { margin: 0 0 8px; font-size: 15px; line-height: 1.35; }
+    .popup p { margin: 6px 0; line-height: 1.45; }
+    .popup a { color: #0f766e; font-weight: 700; text-decoration: none; }
+    .popup .small { color: var(--muted); font-size: 12px; }
+    .popup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* Minimal Leaflet layout fallback for offline or blocked CDN stylesheet cases. */
+    .leaflet-container {
+      overflow: hidden;
+      position: relative;
+      background: #dce6ec;
+      outline-offset: 1px;
+      touch-action: none;
+    }
+
+    .leaflet-pane,
+    .leaflet-tile,
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow,
+    .leaflet-tile-container,
+    .leaflet-pane > svg,
+    .leaflet-pane > canvas,
+    .leaflet-zoom-box,
+    .leaflet-image-layer,
+    .leaflet-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .leaflet-container img,
+    .leaflet-container .leaflet-tile {
+      max-width: none !important;
+      max-height: none !important;
+    }
+
+    .leaflet-container img.leaflet-image-layer,
+    .leaflet-container .leaflet-tile {
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .leaflet-tile { border: 0; filter: inherit; visibility: hidden; }
+    .leaflet-tile-loaded { visibility: inherit; }
+    .leaflet-zoom-animated { transform-origin: 0 0; }
+    .leaflet-interactive { cursor: pointer; }
+    .leaflet-map-pane { z-index: 400; }
+    .leaflet-tile-pane { z-index: 200; }
+    .leaflet-overlay-pane { z-index: 400; }
+    .leaflet-shadow-pane { z-index: 500; }
+    .leaflet-marker-pane { z-index: 600; }
+    .leaflet-tooltip-pane { z-index: 650; }
+    .leaflet-popup-pane { z-index: 700; }
+    .leaflet-control { position: relative; z-index: 800; pointer-events: auto; }
+    .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+    .leaflet-top { top: 0; }
+    .leaflet-right { right: 0; }
+    .leaflet-bottom { bottom: 0; }
+    .leaflet-left { left: 0; }
+    .leaflet-control { float: left; clear: both; margin: 10px; }
+    .leaflet-right .leaflet-control { float: right; }
+    .leaflet-bottom .leaflet-control { margin-bottom: 10px; }
+    .leaflet-left .leaflet-control { margin-left: 10px; }
+    .leaflet-right .leaflet-control { margin-right: 10px; }
+    .leaflet-control-zoom a {
+      width: 30px;
+      height: 30px;
+      display: block;
+      color: var(--ink);
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      font: 700 18px/30px Arial, sans-serif;
+      text-align: center;
+      text-decoration: none;
+    }
+    .leaflet-control-zoom a:first-child { border-radius: 8px 8px 0 0; }
+    .leaflet-control-zoom a:last-child { border-bottom: 0; border-radius: 0 0 8px 8px; }
+    .leaflet-popup { position: absolute; margin-bottom: 20px; text-align: left; }
+    .leaflet-popup-content-wrapper {
+      padding: 1px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .leaflet-popup-content { margin: 13px 16px; min-width: 220px; font-size: 13px; line-height: 1.45; }
+    .leaflet-popup-tip-container { position: absolute; left: 50%; width: 40px; height: 20px; margin-left: -20px; overflow: hidden; pointer-events: none; }
+    .leaflet-popup-tip { width: 17px; height: 17px; margin: -10px auto 0; background: white; box-shadow: var(--shadow); transform: rotate(45deg); }
+    .leaflet-popup-close-button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 28px;
+      height: 28px;
+      color: #64748b;
+      font: 18px/28px Arial, sans-serif;
+      text-align: center;
+      text-decoration: none;
+    }
+    .leaflet-tooltip { position: absolute; pointer-events: none; white-space: nowrap; }
+
+    @media (max-width: 920px) {
+      #app { grid-template-columns: 1fr; grid-template-rows: 48vh 52vh; min-height: 100dvh; }
+      #sidebar { order: 2; border-right: none; border-top: 1px solid var(--line); }
+      .map-shell { order: 1; }
+      .map-readout { display: none; }
+      .area-label { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      #sidebar { padding: 14px; }
+      h1 { font-size: 22px; }
+      .stats { grid-template-columns: 1fr; }
+      .key-card { grid-template-columns: 1fr; }
+      .key-meta { justify-self: start; text-align: left; }
+      .legend { grid-template-columns: 1fr; }
+      .map-button { min-height: 32px; padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <section class="intro">
+      <div class="eyebrow">真岡神鋼寮を起点にした生活圏</div>
+      <h1>真岡神鋼寮 周辺生活マップ</h1>
+      <p class="lead">寮、神戸製鋼所 真岡工場エリア、工場近くのローソン・セブンイレブン、買い物・外食・遊び場をまとめて配置。円は寮からの直線距離で、実際の徒歩・自転車ルートは少し長くなります。</p>
+      <div class="stats" id="stats"></div>
+      <div class="downloads">
+        <a href="moka_shinko_dorm_spots.csv">CSV</a>
+        <a href="moka_shinko_dorm_spots.kml">KML</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">まず見るべき場所</div>
+      <div class="key-grid" id="key-spots"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">最初に覚える導線</div>
+      <div class="route-grid" id="routes"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">カテゴリ</div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-title-row">
+        <span>スポット一覧</span>
+        <span id="visible-count"></span>
+      </div>
+      <label class="search-wrap">
+        <span>⌕</span>
+        <input id="search" type="search" placeholder="店名・用途・住所で検索">
+      </label>
+      <div class="filters" id="filters"></div>
+      <div class="note">「概略」とあるピンは住所確認済み・座標近似です。3km圏外の休日向けスポットも、位置関係が分かるよう番外として残しています。</div>
+      <div id="list"></div>
+    </section>
+  </aside>
+  <main class="map-shell">
+    <div id="map"></div>
+    <div class="map-controls">
+      <button class="map-button" id="fit-all" type="button">全体</button>
+      <button class="map-button" id="fit-3km" type="button">3km圏</button>
+      <button class="map-button" id="focus-dorm" type="button">寮</button>
+      <button class="map-button" id="focus-work" type="button">工場＋コンビニ</button>
+      <button class="map-button" id="focus-weekend" type="button">休日番外</button>
+    </div>
+    <div class="map-readout" aria-hidden="true">
+      <div class="map-readout-title">開いた瞬間の読み方</div>
+      <div class="map-readout-grid">
+        <div class="map-readout-item" style="border-left-color:#c47b10">北東<br>かましん＋ツルハ</div>
+        <div class="map-readout-item" style="border-left-color:#253142">西<br>工場＋コンビニ</div>
+        <div class="map-readout-item" style="border-left-color:#c2412d">南〜南東<br>外食・買い物</div>
+        <div class="map-readout-item" style="border-left-color:#6d4bc3">駅方面<br>ベイシア・SL</div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const spots = [
+  {
+    "name": "真岡神鋼寮",
+    "category": "基準",
+    "icon": "🏠",
+    "lat": 36.455969,
+    "lng": 139.979208,
+    "address": "栃木県真岡市亀山3丁目1-1",
+    "note": "地図の基準点。直線3km円の中心。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 1,
+    "distance_km": 0.0,
+    "within_3km": true,
+    "source_url": "https://www.tckobelco2103.jp/chintai/detail/chintai_10.php",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.455969,139.979208",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E7%9C%9F%E5%B2%A1%E7%A5%9E%E9%8B%BC%E5%AF%AE+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B13%E4%B8%81%E7%9B%AE1-1"
+  },
+  {
+    "name": "神戸製鋼所 真岡製造所（真岡工場）",
+    "category": "基準",
+    "icon": "🏭",
+    "lat": 36.45413,
+    "lng": 139.96845,
+    "address": "栃木県真岡市鬼怒ケ丘15",
+    "note": "通勤・位置関係把握用。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 2,
+    "distance_km": 0.98,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00011-020199477",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.45413,139.96845",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E6%88%B8%E8%A3%BD%E9%8B%BC%E6%89%80+%E7%9C%9F%E5%B2%A1%E8%A3%BD%E9%80%A0%E6%89%80%EF%BC%88%E7%9C%9F%E5%B2%A1%E5%B7%A5%E5%A0%B4%EF%BC%89+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E9%AC%BC%E6%80%92%E3%82%B1%E4%B8%9815"
+  },
+  {
+    "name": "真岡駅",
+    "category": "基準",
+    "icon": "🚉",
+    "lat": 36.4394583,
+    "lng": 140.0029028,
+    "address": "栃木県真岡市台町",
+    "note": "駅方面・SLキューロク館方面の目印。",
+    "accuracy": "中: 公開座標から配置",
+    "id": 3,
+    "distance_km": 2.8,
+    "within_3km": true,
+    "source_url": "https://ja.wikipedia.org/wiki/%E7%9C%9F%E5%B2%A1%E9%A7%85",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4394583,140.0029028",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E7%9C%9F%E5%B2%A1%E9%A7%85+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E5%8F%B0%E7%94%BA"
+  },
+  {
+    "name": "ローソン 真岡勝瓜店",
+    "category": "コンビニ",
+    "icon": "🏪",
+    "lat": 36.460154,
+    "lng": 139.964128,
+    "address": "栃木県真岡市勝瓜238-7",
+    "note": "神戸製鋼所真岡製造所側のローソンとしてマーク。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 4,
+    "distance_km": 1.43,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01150-360224",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.460154,139.964128",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%AD%E3%83%BC%E3%82%BD%E3%83%B3+%E7%9C%9F%E5%B2%A1%E5%8B%9D%E7%93%9C%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E5%8B%9D%E7%93%9C238-7"
+  },
+  {
+    "name": "ローソン 真岡亀山二丁目店",
+    "category": "コンビニ",
+    "icon": "🏪",
+    "lat": 36.453845,
+    "lng": 139.987421,
+    "address": "栃木県真岡市亀山275-1",
+    "note": "寮から近いローソン候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 5,
+    "distance_km": 0.77,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01150-277948",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.453845,139.987421",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%AD%E3%83%BC%E3%82%BD%E3%83%B3+%E7%9C%9F%E5%B2%A1%E4%BA%80%E5%B1%B1%E4%BA%8C%E4%B8%81%E7%9B%AE%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1275-1"
+  },
+  {
+    "name": "セブン-イレブン 真岡鬼怒ケ丘店",
+    "category": "コンビニ",
+    "icon": "7️⃣",
+    "lat": 36.46183243,
+    "lng": 139.96400632,
+    "address": "栃木県真岡市勝瓜236-1",
+    "note": "神戸製鋼所真岡工場近くのセブンイレブン。ローソン真岡勝瓜店の近く。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 42,
+    "distance_km": 1.51,
+    "within_3km": true,
+    "source_url": "https://www.mapion.co.jp/phonebook/M02005/09209/ILSP0000485440_ipclm/",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.46183243,139.96400632",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%BB%E3%83%96%E3%83%B3-%E3%82%A4%E3%83%AC%E3%83%96%E3%83%B3+%E7%9C%9F%E5%B2%A1%E9%AC%BC%E6%80%92%E3%82%B1%E4%B8%98%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E5%8B%9D%E7%93%9C236-1"
+  },
+  {
+    "name": "ファミリーマート 真岡亀山店",
+    "category": "コンビニ",
+    "icon": "🏪",
+    "lat": 36.447857,
+    "lng": 139.987627,
+    "address": "栃木県真岡市上高間木1-23-1",
+    "note": "寮から南東側のコンビニ候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 6,
+    "distance_km": 1.18,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01151-24915",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.447857,139.987627",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%82%A1%E3%83%9F%E3%83%AA%E3%83%BC%E3%83%9E%E3%83%BC%E3%83%88+%E7%9C%9F%E5%B2%A1%E4%BA%80%E5%B1%B1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A81-23-1"
+  },
+  {
+    "name": "かましん 真岡亀山北店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.46271,
+    "lng": 139.992661,
+    "address": "栃木県真岡市下籠谷4258-1",
+    "note": "ふだんの食料品調達の本命候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 7,
+    "distance_km": 1.42,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00004-09118600509",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.46271,139.992661",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%BE%E3%81%97%E3%82%93+%E7%9C%9F%E5%B2%A1%E4%BA%80%E5%B1%B1%E5%8C%97%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E7%B1%A0%E8%B0%B74258-1"
+  },
+  {
+    "name": "たいらや 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.44181,
+    "lng": 139.990549,
+    "address": "栃木県真岡市熊倉2丁目25-1",
+    "note": "夜遅めの買い物候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 8,
+    "distance_km": 1.87,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=02022-79961",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.44181,139.990549",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%81%84%E3%82%89%E3%82%84+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E7%86%8A%E5%80%892%E4%B8%81%E7%9B%AE25-1"
+  },
+  {
+    "name": "フードマーケットオータニ 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.437052,
+    "lng": 139.988552,
+    "address": "栃木県真岡市熊倉3丁目38-2",
+    "note": "普段使いのスーパー候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 9,
+    "distance_km": 2.26,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00004-09118600173",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.437052,139.988552",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%95%E3%83%BC%E3%83%89%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%83%E3%83%88%E3%82%AA%E3%83%BC%E3%82%BF%E3%83%8B+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E7%86%8A%E5%80%893%E4%B8%81%E7%9B%AE38-2"
+  },
+  {
+    "name": "ベイシア 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.441692,
+    "lng": 140.002621,
+    "address": "栃木県真岡市並木町1-3-5",
+    "note": "駅方面の大型寄りスーパー。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 10,
+    "distance_km": 2.63,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06299-366",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.441692,140.002621",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%99%E3%82%A4%E3%82%B7%E3%82%A2+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%A6%E6%9C%A8%E7%94%BA1-3-5"
+  },
+  {
+    "name": "業務スーパー 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.431992,
+    "lng": 139.987183,
+    "address": "栃木県真岡市下高間木1-9-7",
+    "note": "冷凍・大容量・節約系。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 11,
+    "distance_km": 2.76,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06127-622",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.431992,139.987183",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E6%A5%AD%E5%8B%99%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E9%AB%98%E9%96%93%E6%9C%A81-9-7"
+  },
+  {
+    "name": "とりせん 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🛒",
+    "lat": 36.430572,
+    "lng": 139.988388,
+    "address": "栃木県真岡市下高間木2丁目2-4",
+    "note": "DAISO方面とまとめ買いしやすい。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 12,
+    "distance_km": 2.94,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00004-09118600038",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.430572,139.988388",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E3%81%9B%E3%82%93+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E9%AB%98%E9%96%93%E6%9C%A82%E4%B8%81%E7%9B%AE2-4"
+  },
+  {
+    "name": "DAISO ショッピングモールとりせん真岡店",
+    "category": "スーパー・買い物",
+    "icon": "💯",
+    "lat": 36.430176,
+    "lng": 139.987534,
+    "address": "栃木県真岡市下高間木2丁目10-5",
+    "note": "100均・生活小物。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 13,
+    "distance_km": 2.96,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06074-007118",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.430176,139.987534",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=DAISO+%E3%82%B7%E3%83%A7%E3%83%83%E3%83%94%E3%83%B3%E3%82%B0%E3%83%A2%E3%83%BC%E3%83%AB%E3%81%A8%E3%82%8A%E3%81%9B%E3%82%93%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E9%AB%98%E9%96%93%E6%9C%A82%E4%B8%81%E7%9B%AE10-5"
+  },
+  {
+    "name": "TSUTAYA 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "📚",
+    "lat": 36.448702,
+    "lng": 139.987084,
+    "address": "栃木県真岡市亀山1丁目20-4",
+    "note": "本・レンタル・軽い暇つぶし。エニタイム付近。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 14,
+    "distance_km": 1.07,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06122-1134",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.448702,139.987084",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=TSUTAYA+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B11%E4%B8%81%E7%9B%AE20-4"
+  },
+  {
+    "name": "シャトレーゼ 真岡店",
+    "category": "スーパー・買い物",
+    "icon": "🍰",
+    "lat": 36.435482,
+    "lng": 139.987022,
+    "address": "栃木県真岡市下高間木1丁目11-7",
+    "note": "甘いもの・アイス・手土産。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 15,
+    "distance_km": 2.38,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spt=06012.678680",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.435482,139.987022",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%83%A3%E3%83%88%E3%83%AC%E3%83%BC%E3%82%BC+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E9%AB%98%E9%96%93%E6%9C%A81%E4%B8%81%E7%9B%AE11-7"
+  },
+  {
+    "name": "ツルハドラッグ 亀山北店",
+    "category": "ドラッグストア",
+    "icon": "💊",
+    "lat": 36.463333,
+    "lng": 139.992613,
+    "address": "栃木県真岡市下籠谷4263番",
+    "note": "かましんとセットで使いやすい。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 16,
+    "distance_km": 1.45,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06053-1893",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.463333,139.992613",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%84%E3%83%AB%E3%83%8F%E3%83%89%E3%83%A9%E3%83%83%E3%82%B0+%E4%BA%80%E5%B1%B1%E5%8C%97%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E7%B1%A0%E8%B0%B74263%E7%95%AA"
+  },
+  {
+    "name": "クスリのアオキ 真岡亀山店",
+    "category": "ドラッグストア",
+    "icon": "💊",
+    "lat": 36.4612,
+    "lng": 139.9841,
+    "address": "栃木県真岡市亀山北土地区画整理事業地内28街区14番",
+    "note": "公開ページで住所確認。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 17,
+    "distance_km": 0.73,
+    "within_3km": true,
+    "source_url": "https://www.shufoo.net/pntweb/shopDetail/874609/",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4612,139.9841",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%AF%E3%82%B9%E3%83%AA%E3%81%AE%E3%82%A2%E3%82%AA%E3%82%AD+%E7%9C%9F%E5%B2%A1%E4%BA%80%E5%B1%B1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1%E5%8C%97%E5%9C%9F%E5%9C%B0%E5%8C%BA%E7%94%BB%E6%95%B4%E7%90%86%E4%BA%8B%E6%A5%AD%E5%9C%B0%E5%86%8528%E8%A1%97%E5%8C%BA14%E7%95%AA"
+  },
+  {
+    "name": "手打そば かめやま",
+    "category": "飲食",
+    "icon": "🍜",
+    "lat": 36.453352,
+    "lng": 139.98608,
+    "address": "栃木県真岡市亀山1-32-5",
+    "note": "寮から近いそば・和食候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 18,
+    "distance_km": 0.68,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01125-7425745",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.453352,139.98608",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E6%89%8B%E6%89%93%E3%81%9D%E3%81%B0+%E3%81%8B%E3%82%81%E3%82%84%E3%81%BE+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B11-32-5"
+  },
+  {
+    "name": "和食 結",
+    "category": "飲食",
+    "icon": "🍱",
+    "lat": 36.455755,
+    "lng": 139.988419,
+    "address": "栃木県真岡市亀山305-8",
+    "note": "近場の落ち着いた夕食候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 19,
+    "distance_km": 0.82,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01125-7405946",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.455755,139.988419",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E9%A3%9F+%E7%B5%90+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1305-8"
+  },
+  {
+    "name": "ジラフ",
+    "category": "飲食",
+    "icon": "🍜",
+    "lat": 36.438341,
+    "lng": 139.972194,
+    "address": "栃木県真岡市長田124-14",
+    "note": "真岡のラーメン候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 20,
+    "distance_km": 2.06,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=02022-1053561",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.438341,139.972194",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%B8%E3%83%A9%E3%83%95+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E9%95%B7%E7%94%B0124-14"
+  },
+  {
+    "name": "カリーハウス ピリピリ",
+    "category": "飲食",
+    "icon": "🍛",
+    "lat": 36.445809,
+    "lng": 139.999451,
+    "address": "栃木県真岡市並木町3-30-1",
+    "note": "真岡駅寄りのカレー候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 21,
+    "distance_km": 2.13,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00011-020202221",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.445809,139.999451",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%AA%E3%83%BC%E3%83%8F%E3%82%A6%E3%82%B9+%E3%83%94%E3%83%AA%E3%83%94%E3%83%AA+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%A6%E6%9C%A8%E7%94%BA3-30-1"
+  },
+  {
+    "name": "宇都宮みんみん 真岡店",
+    "category": "飲食",
+    "icon": "🥟",
+    "lat": 36.44126,
+    "lng": 140.002054,
+    "address": "栃木県真岡市並木町1-11-13",
+    "note": "真岡駅近くの餃子。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 22,
+    "distance_km": 2.62,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=00020-J0074996",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.44126,140.002054",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%AE%87%E9%83%BD%E5%AE%AE%E3%81%BF%E3%82%93%E3%81%BF%E3%82%93+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%A6%E6%9C%A8%E7%94%BA1-11-13"
+  },
+  {
+    "name": "元気寿司 真岡店",
+    "category": "飲食",
+    "icon": "🍣",
+    "lat": 36.43951,
+    "lng": 139.983875,
+    "address": "栃木県真岡市上高間木3-24-5",
+    "note": "一人でも同期とも使いやすい。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 23,
+    "distance_km": 1.88,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06113-170",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.43951,139.983875",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%85%83%E6%B0%97%E5%AF%BF%E5%8F%B8+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A83-24-5"
+  },
+  {
+    "name": "牛角 真岡店",
+    "category": "飲食",
+    "icon": "🥩",
+    "lat": 36.440614,
+    "lng": 139.988095,
+    "address": "栃木県真岡市上高間木3-2-6",
+    "note": "同期と焼肉向け。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 24,
+    "distance_km": 1.88,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01125-J001218187",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.440614,139.988095",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E7%89%9B%E8%A7%92+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A83-2-6"
+  },
+  {
+    "name": "大志軒 真岡店",
+    "category": "飲食",
+    "icon": "🍜",
+    "lat": 36.440903,
+    "lng": 139.987664,
+    "address": "栃木県真岡市上高間木2-16-8",
+    "note": "ラーメン・餃子系。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 25,
+    "distance_km": 1.84,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?from=view.around.name&spot=01125-147129r",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.440903,139.987664",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E5%BF%97%E8%BB%92+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A82-16-8"
+  },
+  {
+    "name": "ビッグボーイ 真岡店",
+    "category": "飲食",
+    "icon": "🍔",
+    "lat": 36.440763,
+    "lng": 139.986673,
+    "address": "栃木県真岡市上高間木2-17-2",
+    "note": "ファミレス・モーニング・夜ごはん。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 26,
+    "distance_km": 1.82,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01169-ID0410172",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.440763,139.986673",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%93%E3%83%83%E3%82%B0%E3%83%9C%E3%83%BC%E3%82%A4+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A82-17-2"
+  },
+  {
+    "name": "ココス 真岡店",
+    "category": "飲食",
+    "icon": "☕",
+    "lat": 36.444925,
+    "lng": 140.001473,
+    "address": "栃木県真岡市並木町4-6-6",
+    "note": "駅方面のファミレス。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 27,
+    "distance_km": 2.34,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01169-ID0300160",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.444925,140.001473",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%B3%E3%82%B3%E3%82%B9+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%A6%E6%9C%A8%E7%94%BA4-6-6"
+  },
+  {
+    "name": "豚そば 竜の道",
+    "category": "飲食",
+    "icon": "🍜",
+    "lat": 36.44116,
+    "lng": 140.002038,
+    "address": "栃木県真岡市並木町1-11-13",
+    "note": "真岡駅寄りのラーメン候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 28,
+    "distance_km": 2.62,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01125-163490r",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.44116,140.002038",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E8%B1%9A%E3%81%9D%E3%81%B0+%E7%AB%9C%E3%81%AE%E9%81%93+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%A6%E6%9C%A8%E7%94%BA1-11-13"
+  },
+  {
+    "name": "マクドナルド 408真岡店",
+    "category": "飲食",
+    "icon": "🍟",
+    "lat": 36.436835,
+    "lng": 139.962309,
+    "address": "栃木県真岡市長田5-1-2",
+    "note": "車・自転車向き、408号沿い。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 29,
+    "distance_km": 2.61,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01133-09015",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.436835,139.962309",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%83%9E%E3%82%AF%E3%83%89%E3%83%8A%E3%83%AB%E3%83%89+408%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E9%95%B7%E7%94%B05-1-2"
+  },
+  {
+    "name": "エニタイムフィットネス 真岡店",
+    "category": "遊び・運動",
+    "icon": "🏋️",
+    "lat": 36.447882,
+    "lng": 139.987069,
+    "address": "栃木県真岡市上高間木1丁目28-2",
+    "note": "24時間ジム。TSUTAYA周辺。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 30,
+    "distance_km": 1.14,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06164-85817792",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.447882,139.987069",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%A8%E3%83%8B%E3%82%BF%E3%82%A4%E3%83%A0%E3%83%95%E3%82%A3%E3%83%83%E3%83%88%E3%83%8D%E3%82%B9+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A81%E4%B8%81%E7%9B%AE28-2"
+  },
+  {
+    "name": "カラオケまねきねこ 真岡店",
+    "category": "遊び・運動",
+    "icon": "🎤",
+    "lat": 36.439099,
+    "lng": 139.987273,
+    "address": "栃木県真岡市上高間木3-3-3",
+    "note": "同期と行きやすいカラオケ。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 31,
+    "distance_km": 2.01,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06112-602",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.439099,139.987273",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%A9%E3%82%AA%E3%82%B1%E3%81%BE%E3%81%AD%E3%81%8D%E3%81%AD%E3%81%93+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A83-3-3"
+  },
+  {
+    "name": "カラオケBanBan 真岡店",
+    "category": "遊び・運動",
+    "icon": "🎤",
+    "lat": 36.448053,
+    "lng": 139.997766,
+    "address": "栃木県真岡市熊倉町4788-1",
+    "note": "もう一つのカラオケ候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 32,
+    "distance_km": 1.88,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=06193-148",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.448053,139.997766",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E3%82%AB%E3%83%A9%E3%82%AA%E3%82%B1BanBan+%E7%9C%9F%E5%B2%A1%E5%BA%97+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E7%86%8A%E5%80%89%E7%94%BA4788-1"
+  },
+  {
+    "name": "SLキューロク館",
+    "category": "遊び・運動",
+    "icon": "🚂",
+    "lat": 36.438801,
+    "lng": 140.002877,
+    "address": "栃木県真岡市台町2474-6",
+    "note": "真岡駅東口の観光・散歩スポット。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 33,
+    "distance_km": 2.85,
+    "within_3km": true,
+    "source_url": "https://www.navitime.co.jp/poi?spot=02301-12702003",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.438801,140.002877",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=SL%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AD%E3%82%AF%E9%A4%A8+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E5%8F%B0%E7%94%BA2474-6"
+  },
+  {
+    "name": "和田台公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.4506,
+    "lng": 139.9799,
+    "address": "栃木県真岡市亀山三丁目22-8",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 34,
+    "distance_km": 0.6,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4506,139.9799",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%92%8C%E7%94%B0%E5%8F%B0%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1%E4%B8%89%E4%B8%81%E7%9B%AE22-8"
+  },
+  {
+    "name": "亀山北公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.4612,
+    "lng": 139.9832,
+    "address": "栃木県真岡市亀山94番地",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 35,
+    "distance_km": 0.68,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4612,139.9832",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E4%BA%80%E5%B1%B1%E5%8C%97%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B194%E7%95%AA%E5%9C%B0"
+  },
+  {
+    "name": "亀山北浦公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.4539,
+    "lng": 139.9888,
+    "address": "栃木県真岡市亀山字北浦",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 36,
+    "distance_km": 0.89,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4539,139.9888",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E4%BA%80%E5%B1%B1%E5%8C%97%E6%B5%A6%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1%E5%AD%97%E5%8C%97%E6%B5%A6"
+  },
+  {
+    "name": "北浦公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.4491,
+    "lng": 139.9889,
+    "address": "栃木県真岡市上高間木一丁目18-3",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 37,
+    "distance_km": 1.16,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4491,139.9889",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%B5%A6%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8A%E9%AB%98%E9%96%93%E6%9C%A8%E4%B8%80%E4%B8%81%E7%9B%AE18-3"
+  },
+  {
+    "name": "太子堂公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.451,
+    "lng": 139.9864,
+    "address": "栃木県真岡市亀山一丁目25-2",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 38,
+    "distance_km": 0.85,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.451,139.9864",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E5%A4%AA%E5%AD%90%E5%A0%82%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%BA%80%E5%B1%B1%E4%B8%80%E4%B8%81%E7%9B%AE25-2"
+  },
+  {
+    "name": "西真岡公園",
+    "category": "公園",
+    "icon": "🌳",
+    "lat": 36.4385,
+    "lng": 139.9902,
+    "address": "栃木県真岡市熊倉三丁目35番地",
+    "note": "住所確認済み。座標は近似配置。",
+    "accuracy": "概略: 住所確認・座標近似",
+    "id": 39,
+    "distance_km": 2.18,
+    "within_3km": true,
+    "source_url": "https://www.city.moka.lg.jp/kakuka/toshikeikaku/gyomu/toshikeikaku/26305.html",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.4385,139.9902",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E8%A5%BF%E7%9C%9F%E5%B2%A1%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E7%86%8A%E5%80%89%E4%B8%89%E4%B8%81%E7%9B%AE35%E7%95%AA%E5%9C%B0"
+  },
+  {
+    "name": "真岡いがしら温泉 おふろcafé いちごの湯",
+    "category": "番外（3km超）",
+    "icon": "♨️",
+    "lat": 36.48767,
+    "lng": 140.003314,
+    "address": "栃木県真岡市下籠谷21",
+    "note": "3km圏外。休日リフレッシュ候補。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 40,
+    "distance_km": 4.13,
+    "within_3km": false,
+    "source_url": "https://www.navitime.co.jp/poi?spot=02301-12700198n",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.48767,140.003314",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E7%9C%9F%E5%B2%A1%E3%81%84%E3%81%8C%E3%81%97%E3%82%89%E6%B8%A9%E6%B3%89+%E3%81%8A%E3%81%B5%E3%82%8Dcaf%C3%A9+%E3%81%84%E3%81%A1%E3%81%94%E3%81%AE%E6%B9%AF+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E7%B1%A0%E8%B0%B721"
+  },
+  {
+    "name": "井頭公園",
+    "category": "番外（3km超）",
+    "icon": "🏞️",
+    "lat": 36.490445,
+    "lng": 140.000904,
+    "address": "栃木県真岡市下籠谷99",
+    "note": "3km圏外。大きな公園・休日向き。",
+    "accuracy": "高: 住所・座標確認",
+    "id": 41,
+    "distance_km": 4.3,
+    "within_3km": false,
+    "source_url": "https://www.navitime.co.jp/poi?spot=01365-1738",
+    "google_maps_by_coord": "https://www.google.com/maps/search/?api=1&query=36.490445,140.000904",
+    "google_maps_by_name": "https://www.google.com/maps/search/?api=1&query=%E4%BA%95%E9%A0%AD%E5%85%AC%E5%9C%92+%E6%A0%83%E6%9C%A8%E7%9C%8C%E7%9C%9F%E5%B2%A1%E5%B8%82%E4%B8%8B%E7%B1%A0%E8%B0%B799"
+  }
+];
+const categoryColors = {
+  "基準": "#253142",
+  "コンビニ": "#0f8b66",
+  "スーパー・買い物": "#c47b10",
+  "ドラッグストア": "#0b819b",
+  "飲食": "#c2412d",
+  "遊び・運動": "#6d4bc3",
+  "公園": "#2f8f46",
+  "番外（3km超）": "#6b7280"
+};
+const categoryOrder = Object.keys(categoryColors);
+const dorm = [36.455969, 139.979208];
+const spotById = new Map(spots.map((spot) => [spot.id, spot]));
+const markerLabelIds = new Set([1, 2, 4, 5, 7, 16, 42]);
+let activeCat = 'すべて';
+
+const factoryArea = [
+  [36.4614, 139.9630],
+  [36.4594, 139.9718],
+  [36.4527, 139.9725],
+  [36.4487, 139.9670],
+  [36.4512, 139.9602],
+  [36.4578, 139.9592]
+];
+
+const latDelta3km = 3000 / 111320;
+const lngDelta3km = 3000 / (111320 * Math.cos(dorm[0] * Math.PI / 180));
+const livingBounds = L.latLngBounds(
+  [dorm[0] - latDelta3km, dorm[1] - lngDelta3km],
+  [dorm[0] + latDelta3km, dorm[1] + lngDelta3km]
+);
+
+const areaLabels = [
+  { text: '北東 生活必需品', sub: 'かましん＋ツルハ', lat: 36.467, lng: 139.997, color: '#c47b10' },
+  { text: '西 通勤方向', sub: '真岡工場＋コンビニ', lat: 36.462, lng: 139.961, color: '#253142' },
+  { text: '南〜南東 外食・買い物', sub: 'たいらや・上高間木', lat: 36.435, lng: 139.979, color: '#c2412d' },
+  { text: '駅方面 休日散歩', sub: 'ベイシア・SL', lat: 36.437, lng: 140.006, color: '#6d4bc3' }
+];
+
+const map = L.map('map', { zoomControl: false }).setView(dorm, 14);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  maxZoom: 20,
+  subdomains: 'abcd',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+
+[
+  { radius: 1000, color: '#0f766e', label: '寮から直線約1km圏', fill: 0.015 },
+  { radius: 2000, color: '#2563eb', label: '寮から直線約2km圏', fill: 0.012 },
+  { radius: 3000, color: '#d97706', label: '寮から直線約3km圏', fill: 0.035 }
+].forEach((ring) => {
+  L.circle(dorm, {
+    radius: ring.radius,
+    color: ring.color,
+    weight: ring.radius === 3000 ? 2 : 1,
+    fillColor: ring.color,
+    fillOpacity: ring.fill,
+    dashArray: ring.radius === 3000 ? null : '6 8'
+  }).addTo(map).bindPopup(ring.label);
+});
+L.circle(dorm, { radius: 5000, color: '#94a3b8', weight: 1, fillOpacity: 0, dashArray: '4 10' })
+  .addTo(map)
+  .bindPopup('参考：直線約5km圏');
+
+const spotLayer = L.layerGroup().addTo(map);
+const guideLayer = L.layerGroup().addTo(map);
+const markers = {};
+const allBounds = L.latLngBounds(spots.map((s) => [s.lat, s.lng]));
+
+L.polygon(factoryArea, {
+  color: '#253142',
+  weight: 3,
+  fillColor: '#253142',
+  fillOpacity: 0.13,
+  dashArray: '10 7'
+}).addTo(guideLayer).bindPopup(`
+  <div class="popup">
+    <h2>🏭 神戸製鋼所 真岡工場エリア</h2>
+    <p>職場の位置感を掴むための概略エリアです。</p>
+    <p class="small">正確な敷地境界・出入口・通行可否を示すものではありません。</p>
+  </div>
+`);
+
+L.marker([36.4550, 139.9656], {
+  interactive: false,
+  icon: L.divIcon({
+    className: '',
+    html: '<div class="area-label" style="background:#253142">真岡工場エリア<br><span>概略</span></div>',
+    iconSize: [136, 42],
+    iconAnchor: [68, 21]
+  })
+}).addTo(guideLayer);
+
+const guideRoutes = [
+  { name: '北東：かましん＋ツルハ', color: '#c47b10', ids: [1, 7, 16] },
+  { name: '南〜南東：たいらや・外食・カラオケ', color: '#c2412d', ids: [1, 8, 23, 31] },
+  { name: '西：真岡工場＋ローソン＋セブン', color: '#253142', ids: [1, 2, 4, 42] },
+  { name: '駅方面：ベイシア・SLキューロク館', color: '#6d4bc3', ids: [1, 10, 3, 33] }
+];
+
+guideRoutes.forEach((route) => {
+  const points = route.ids.map((id) => spotById.get(id)).filter(Boolean).map((s) => [s.lat, s.lng]);
+  L.polyline(points, {
+    color: route.color,
+    weight: 3,
+    opacity: .72,
+    dashArray: '7 9'
+  }).addTo(guideLayer).bindTooltip(route.name, { sticky: true });
+});
+
+areaLabels.forEach((label) => {
+  L.marker([label.lat, label.lng], {
+    interactive: false,
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="area-label" style="background:${label.color}">${escapeHtml(label.text)}<br><span>${escapeHtml(label.sub)}</span></div>`,
+      iconSize: [136, 42],
+      iconAnchor: [68, 21]
+    })
+  }).addTo(guideLayer);
+});
+
+[
+  { radius: 1000, label: '1km', offset: .001 },
+  { radius: 2000, label: '2km', offset: .001 },
+  { radius: 3000, label: '3km', offset: .001 }
+].forEach((ring) => {
+  L.marker([dorm[0] + ring.radius / 111320, dorm[1] + ring.offset], {
+    interactive: false,
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="ring-label">${ring.label}</div>`,
+      iconSize: [1, 1],
+      iconAnchor: [0, 0]
+    })
+  }).addTo(guideLayer);
+});
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[char]));
+}
+
+function markerIcon(spot) {
+  const color = categoryColors[spot.category] || '#253142';
+  const anchorClass = markerLabelIds.has(spot.id) ? ' is-anchor' : '';
+  return L.divIcon({
+    className: '',
+    html: `<div class="marker-pin${anchorClass}" style="background:${color}"><span>${escapeHtml(spot.icon)}</span></div>`,
+    iconSize: markerLabelIds.has(spot.id) ? [38, 50] : [33, 45],
+    iconAnchor: markerLabelIds.has(spot.id) ? [19, 50] : [16, 45],
+    popupAnchor: [0, -39]
+  });
+}
+
+function shortLabel(spot) {
+  if (spot.id === 1) return '真岡神鋼寮';
+  if (spot.id === 2) return '真岡工場';
+  if (spot.id === 4) return '工場側ローソン';
+  if (spot.id === 5) return '近隣ローソン';
+  if (spot.id === 42) return '工場側セブン';
+  if (spot.id === 7) return 'かましん';
+  if (spot.id === 16) return 'ツルハ';
+  return spot.name;
+}
+
+function directionFromDorm(spot) {
+  if (spot.id === 1) return '中心';
+  const lat1 = dorm[0] * Math.PI / 180;
+  const lat2 = spot.lat * Math.PI / 180;
+  const deltaLng = (spot.lng - dorm[1]) * Math.PI / 180;
+  const y = Math.sin(deltaLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(deltaLng);
+  const bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  const directions = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  return directions[Math.round(bearing / 45) % 8];
+}
+
+function distanceText(spot) {
+  return spot.distance_km === 0 ? '基準点' : `直線約${spot.distance_km.toFixed(2)}km`;
+}
+
+function directionText(spot) {
+  const direction = directionFromDorm(spot);
+  return direction === '中心' ? direction : `${direction}側`;
+}
+
+function popupHtml(s) {
+  const approx = s.accuracy.includes('概略') ? '位置は近似です。' : '住所・座標確認済み。';
+  return `<div class="popup">
+    <h2>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</h2>
+    <p><strong>${escapeHtml(s.category)}</strong> / <strong>${escapeHtml(distanceText(s))}</strong> / ${escapeHtml(directionText(s))}</p>
+    <p>${escapeHtml(s.address)}</p>
+    <p>${escapeHtml(s.note)}</p>
+    <p class="small">${escapeHtml(approx)} ${escapeHtml(s.accuracy)}</p>
+    <div class="popup-actions">
+      <a href="${s.google_maps_by_name}" target="_blank" rel="noopener">Google Mapsで開く</a>
+      <a href="${s.source_url}" target="_blank" rel="noopener">情報元</a>
+    </div>
+  </div>`;
+}
+
+spots.forEach((spot) => {
+  const marker = L.marker([spot.lat, spot.lng], {
+    icon: markerIcon(spot),
+    title: spot.name,
+    zIndexOffset: markerLabelIds.has(spot.id) ? 900 : 0
+  }).bindPopup(popupHtml(spot));
+
+  if (markerLabelIds.has(spot.id)) {
+    marker.bindTooltip(shortLabel(spot), {
+      permanent: true,
+      direction: 'top',
+      offset: [0, -36],
+      className: spot.id <= 4 ? 'map-label important' : 'map-label'
+    });
+  }
+
+  markers[spot.id] = marker;
+});
+
+function renderStats() {
+  const within3 = spots.filter((s) => s.within_3km).length;
+  const outside = spots.length - within3;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><strong>${spots.length}</strong><span>掲載スポット</span></div>
+    <div class="stat"><strong>${within3}</strong><span>直線3km圏内</span></div>
+    <div class="stat"><strong>${outside}</strong><span>番外スポット</span></div>
+  `;
+}
+
+function renderKeySpots() {
+  const keySpots = [
+    {
+      label: '最重要',
+      title: 'かましん＋ツルハ',
+      text: '食品・日用品・薬を一度に処理しやすい基本セット。',
+      meta: '北東\n1.4km台',
+      color: categoryColors['スーパー・買い物'],
+      ids: [1, 7, 16]
+    },
+    {
+      label: '近距離',
+      title: 'ローソン＋クスリのアオキ',
+      text: '夜・早朝の買い足しと、日用品の最短候補。',
+      meta: '東〜北東\n0.7km台',
+      color: categoryColors['コンビニ'],
+      ids: [1, 5, 17]
+    },
+    {
+      label: '通勤方向',
+      title: '真岡工場＋ローソン＋セブン',
+      text: '寮から西側の職場エリアと、工場近くのコンビニ2件。',
+      meta: '西\n1.0〜1.5km',
+      color: categoryColors['基準'],
+      ids: [1, 2, 4, 42]
+    },
+    {
+      label: '外食・同期',
+      title: '上高間木方面',
+      text: 'たいらや、元気寿司、牛角、まねきねこがまとまる方面。',
+      meta: '南〜南東\n1.8〜2.0km',
+      color: categoryColors['飲食'],
+      ids: [1, 8, 23, 24, 31]
+    }
+  ];
+
+  const container = document.getElementById('key-spots');
+  keySpots.forEach((item) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'key-card';
+    button.style.borderLeftColor = item.color;
+    button.innerHTML = `
+      <span>
+        <span class="key-label" style="background:${item.color}">${escapeHtml(item.label)}</span>
+        <span class="key-title">${escapeHtml(item.title)}</span>
+        <span class="key-text">${escapeHtml(item.text)}</span>
+      </span>
+      <span class="key-meta">${escapeHtml(item.meta).replace(/\n/g, '<br>')}</span>
+    `;
+    button.addEventListener('click', () => {
+      resetFilters();
+      focusSpots(item.ids, 15);
+    });
+    container.appendChild(button);
+  });
+}
+
+function renderRoutes() {
+  const routeCards = [
+    {
+      title: '北東：かましん＋ツルハ',
+      text: '食品・日用品・薬をまとめやすい主力ルート。',
+      color: categoryColors['スーパー・買い物'],
+      ids: [1, 7, 16, 17]
+    },
+    {
+      title: '南〜南東：たいらや・外食・カラオケ',
+      text: '夜の買い物、元気寿司、牛角、まねきねこ方面。',
+      color: categoryColors['飲食'],
+      ids: [1, 8, 23, 24, 31]
+    },
+    {
+      title: '西：真岡工場＋ローソン＋セブン',
+      text: '職場エリアと、近くのコンビニ2件をまとめて確認。',
+      color: categoryColors['基準'],
+      ids: [1, 2, 4, 42]
+    },
+    {
+      title: '駅方面：ベイシア・SLキューロク館',
+      text: '休日の散歩、駅前、少し大きめの買い物向け。',
+      color: categoryColors['遊び・運動'],
+      ids: [1, 10, 3, 33]
+    }
+  ];
+
+  const routesEl = document.getElementById('routes');
+  routeCards.forEach((route) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'route-card';
+    button.innerHTML = `
+      <span class="route-color" style="background:${route.color}"></span>
+      <span class="route-body">
+        <span class="route-title">${escapeHtml(route.title)}</span>
+        <span class="route-text">${escapeHtml(route.text)}</span>
+      </span>
+    `;
+    button.addEventListener('click', () => {
+      resetFilters();
+      focusSpots(route.ids, 15);
+    });
+    routesEl.appendChild(button);
+  });
+}
+
+function renderLegend() {
+  const legend = document.getElementById('legend');
+  legend.innerHTML = categoryOrder.map((cat) => `
+    <div class="legend-item">
+      <span class="swatch" style="background:${categoryColors[cat]}"></span>
+      <span>${escapeHtml(cat)}</span>
+    </div>
+  `).join('');
+}
+
+function renderFilters() {
+  const filtersEl = document.getElementById('filters');
+  const counts = Object.fromEntries(categoryOrder.map((cat) => [cat, spots.filter((s) => s.category === cat).length]));
+  ['すべて', ...categoryOrder].forEach((cat) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'filter-button' + (cat === activeCat ? ' active' : '');
+    btn.dataset.category = cat;
+    btn.textContent = cat === 'すべて' ? `すべて ${spots.length}` : `${cat} ${counts[cat]}`;
+    btn.addEventListener('click', () => {
+      activeCat = cat;
+      updateFilterButtons();
+      renderList();
+    });
+    filtersEl.appendChild(btn);
+  });
+}
+
+function updateFilterButtons() {
+  document.querySelectorAll('.filter-button').forEach((button) => {
+    button.classList.toggle('active', button.dataset.category === activeCat);
+  });
+}
+
+function resetFilters() {
+  activeCat = 'すべて';
+  document.getElementById('search').value = '';
+  updateFilterButtons();
+  renderList();
+}
+
+function matchesVisibleFilter(spot, query) {
+  const inCategory = activeCat === 'すべて' || spot.category === activeCat;
+  const text = `${spot.name} ${spot.category} ${spot.address} ${spot.note}`.toLowerCase();
+  return inCategory && (!query || text.includes(query));
+}
+
+function updateMarkers(visibleSpots) {
+  spotLayer.clearLayers();
+  visibleSpots.forEach((spot) => spotLayer.addLayer(markers[spot.id]));
+}
+
+function openSpot(spot) {
+  map.setView([spot.lat, spot.lng], Math.max(map.getZoom(), 16), { animate: true });
+  markers[spot.id].openPopup();
+}
+
+function focusSpots(ids, maxZoom = 15) {
+  const selected = ids.map((id) => spotById.get(id)).filter(Boolean);
+  if (selected.length === 1) {
+    map.setView([selected[0].lat, selected[0].lng], 16, { animate: true });
+    markers[selected[0].id].openPopup();
+    return;
+  }
+  const bounds = L.latLngBounds(selected.map((spot) => [spot.lat, spot.lng]));
+  map.fitBounds(bounds, { padding: [74, 74], maxZoom });
+}
+
+function renderList() {
+  const query = document.getElementById('search').value.trim().toLowerCase();
+  const list = document.getElementById('list');
+  const visible = spots
+    .filter((spot) => matchesVisibleFilter(spot, query))
+    .sort((a, b) => a.distance_km - b.distance_km);
+
+  updateMarkers(visible);
+  document.getElementById('visible-count').textContent = `${visible.length}件`;
+  list.innerHTML = '';
+
+  visible.forEach((spot) => {
+    const div = document.createElement('div');
+    div.className = 'spot';
+    div.tabIndex = 0;
+    div.innerHTML = `
+      <div class="spot-icon" style="background:${categoryColors[spot.category]}">${escapeHtml(spot.icon)}</div>
+      <div>
+        <div class="spot-title">
+          <span class="spot-name">${escapeHtml(spot.name)}</span>
+          <span class="spot-distance">${spot.distance_km.toFixed(2)}km</span>
+        </div>
+        <div class="spot-context">
+          <span class="badge" style="background:${categoryColors[spot.category]}">${escapeHtml(spot.category)}</span>
+          <span class="mini-badge">${escapeHtml(directionText(spot))}</span>
+          <span class="mini-badge">${spot.within_3km ? '3km圏内' : '番外'}</span>
+        </div>
+        <div class="spot-meta">
+          ${escapeHtml(spot.address)}<br>${escapeHtml(spot.note)}
+        </div>
+      </div>
+    `;
+    div.addEventListener('click', () => openSpot(spot));
+    div.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openSpot(spot);
+      }
+    });
+    list.appendChild(div);
+  });
+
+  if (!visible.length) {
+    list.innerHTML = '<div class="note">該当スポットがありません。検索語を短くするか、カテゴリを「すべて」に戻してください。</div>';
+  }
+}
+
+document.getElementById('search').addEventListener('input', renderList);
+document.getElementById('fit-all').addEventListener('click', () => map.fitBounds(allBounds, { padding: [42, 42] }));
+document.getElementById('fit-3km').addEventListener('click', () => map.fitBounds(livingBounds, { padding: [42, 42] }));
+document.getElementById('focus-dorm').addEventListener('click', () => focusSpots([1], 16));
+document.getElementById('focus-work').addEventListener('click', () => focusSpots([1, 2, 4, 42], 15));
+document.getElementById('focus-weekend').addEventListener('click', () => focusSpots([1, 40, 41], 13));
+
+renderStats();
+renderKeySpots();
+renderRoutes();
+renderLegend();
+renderFilters();
+renderList();
+map.fitBounds(livingBounds, { padding: [42, 42] });
+</script>
+</body>
+</html>
